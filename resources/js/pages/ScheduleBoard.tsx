@@ -3,14 +3,21 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import { AuthProvider } from '../contexts/AuthContext';
+import ProtectedRoute from '../components/ProtectedRoute';
 
 type EventInput = { id?: number; title: string; start: string; end: string; extendedProps: any };
 
-export default function ScheduleBoard(){
-  const { groupId } = useParams();
+interface ScheduleBoardProps {
+  auth?: {
+    user?: any;
+  };
+  groupId?: string;
+}
+
+function ScheduleBoardInner({ groupId }: { groupId?: string }) {
   const [events, setEvents] = useState<EventInput[]>([]);
   const calRef = useRef<FullCalendar | null>(null);
 
@@ -83,5 +90,15 @@ export default function ScheduleBoard(){
         height="85vh"
       />
     </div>
+  );
+}
+
+export default function ScheduleBoard({ auth, groupId }: ScheduleBoardProps) {
+  return (
+    <AuthProvider initialUser={auth?.user}>
+      <ProtectedRoute>
+        <ScheduleBoardInner groupId={groupId} />
+      </ProtectedRoute>
+    </AuthProvider>
   );
 }

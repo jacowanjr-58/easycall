@@ -37,4 +37,30 @@ class Group extends Model
     { 
         return $this->hasOne(Rule::class); 
     }
+
+    /**
+     * Users who belong to this group
+     */
+    public function users()
+    {
+        return $this->belongsToMany(User::class)
+            ->withPivot(['role', 'can_be_scheduled', 'preferences'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Get all admins for this group
+     */
+    public function admins()
+    {
+        return $this->users()->wherePivot('role', 'admin');
+    }
+
+    /**
+     * Get all schedulable users for this group
+     */
+    public function schedulableUsers()
+    {
+        return $this->users()->wherePivot('can_be_scheduled', true);
+    }
 }

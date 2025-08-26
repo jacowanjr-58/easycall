@@ -20,5 +20,13 @@ class AutofillScheduleFormData extends Data
         
         #[Required, Min(1)]
         public int $role_id,
+        
+        public ?string $algorithm = 'hybrid', // round_robin, load_balancing, preference_based, ai_optimized, hybrid
+        
+        public ?bool $respect_vacations = true,
+        
+        public ?bool $allow_conflicts = false,
+        
+        public ?array $ai_instructions = null, // Natural language instructions for AI
     ) {}
 }

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Models\{Group, Assignment, Provider, Role, Vacation, Rule};
 use App\Data\Resources\{AssignmentResourceData, GroupResourceData};
 use App\Data\Forms\{AssignmentFormData, ScheduleEventsFormData, AutofillScheduleFormData};
+use App\Services\SchedulingEngine;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -17,8 +18,7 @@ class ScheduleController extends Controller
 
     public function index(Request $request, Group $group)
     {
-        // TODO: Implement authorization policies
-        // $this->authorize('view', $group);
+        $this->authorize('viewSchedule', $group);
         
         $from = Carbon::parse($request->query('from', now()->startOfMonth()));
         $to   = Carbon::parse($request->query('to', now()->endOfMonth()->addMonth()));
@@ -52,8 +52,7 @@ class ScheduleController extends Controller
 
     public function store(AssignmentFormData $data, Group $group)
     {
-        // TODO: Implement authorization policies
-        // $this->authorize('update', $group);
+        $this->authorize('create', [Assignment::class, $group]);
 
         $assignment = $data->toModel();
         $assignment->group_id = $group->id;
@@ -64,8 +63,7 @@ class ScheduleController extends Controller
 
     public function destroy(Assignment $assignment)
     {
-        // TODO: Implement authorization policies
-        // $this->authorize('delete', $assignment);
+        $this->authorize('delete', $assignment);
         
         $assignment->delete();
         return response()->json(['status' => 'deleted']);
@@ -73,60 +71,37 @@ class ScheduleController extends Controller
 
     public function autofill(AutofillScheduleFormData $data, Group $group)
     {
-        // TODO: Implement authorization policies
-        // $this->authorize('update', $group);
+        $this->authorize('manageSchedule', $group);
 
         $from = Carbon::parse($data->from)->startOfDay();
-        $to   = Carbon::parse($data->to)->endOfDay();
+        $to = Carbon::parse($data->to)->endOfDay();
         $role = Role::findOrFail($data->role_id);
-        $rules = optional($group->rules)->data ?? [];
 
-        // Eligible providers for this role
-        $eligibleTypes = $rules['roles'][$role->name]['eligible_types'] ?? ['MD', 'DO', 'PA', 'NP'];
-        $eligible = $group->providers()
-            ->whereIn('type', $eligibleTypes)
-            ->where('active', true)
-            ->get();
+        // Get algorithm preference from request or use group default
+        $algorithm = $data->algorithm ?? 'hybrid';
+        $config = [
+            'algorithm' => $algorithm,
+            'respect_vacations' => $data->respect_vacations ?? true,
+            'allow_conflicts' => $data->allow_conflicts ?? false,
+        ];
 
-        // Gather vacations
-        $vacations = Vacation::whereIn('provider_id', $eligible->pluck('id'))
-            ->where(function($q) use($from, $to) {
-                $q->whereBetween('start_at', [$from, $to])
-                  ->orWhereBetween('end_at', [$from, $to])
-                  ->orWhere(function($q2) use($from, $to) { 
-                      $q2->where('start_at', '<=', $from)->where('end_at', '>=', $to); 
-                  });
-            })->get()->groupBy('provider_id');
+        // Use the new SchedulingEngine
+        $engine = new SchedulingEngine($group, $from, $to, $role, $config);
+        $assignments = $engine->generateSchedule();
 
-        $cursorDate = $from->clone();
-        $events = [];
-
-        while ($cursorDate->lt($to)) {
-            // choose next provider with least load and not on vacation
-            $eligibleSorted = $eligible->sortBy(fn($p) => $group->assignments()
-                ->where('role_id', $role->id)
-                ->where('provider_id', $p->id)
-                ->whereYear('date', $from->year)
-                ->count());
-
-            $chosen = $eligibleSorted->first(function($p) use($vacations, $cursorDate) {
-                $vac = $vacations[$p->id] ?? collect();
-                return !$vac->first(fn($v) => Carbon::parse($v->start_date)->lte($cursorDate) && Carbon::parse($v->end_date)->gte($cursorDate));
-            }) ?? $eligible->first();
-
-            $events[] = [
-                'group_id' => $group->id,
-                'role_id' => $role->id,
-                'provider_id' => $chosen->id,
-                'date' => $cursorDate->format('Y-m-d'),
-                'shift_start' => $group->default_shift_start,
-                'shift_length_hours' => $group->default_shift_length_hours
-            ];
-
-            $cursorDate->addDay();
+        // Save assignments to database
+        $created = 0;
+        foreach ($assignments as $assignmentData) {
+            $assignment = new Assignment($assignmentData);
+            $assignment->save();
+            $created++;
         }
 
-        DB::table('assignments')->insert($events);
-        return response()->json(['created' => count($events)]);
+        return response()->json([
+            'created' => $created,
+            'assignments' => $assignments,
+            'algorithm_used' => $algorithm,
+            'message' => "Created {$created} assignments using {$algorithm} algorithm"
+        ]);
     }
 }

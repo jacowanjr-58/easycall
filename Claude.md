@@ -382,6 +382,55 @@ class AssignmentFormDataTest extends TestCase
 3. ✅ PHP version management
 4. ✅ Database connection
 
+## 🏗 Recent Updates (August 26, 2025)
+
+### ✅ Authorization System Implemented
+- **Multi-tenant user management**: Users can belong to multiple groups with different roles (admin, member, readonly)
+- **Group-level permissions**: `GroupPolicy` and `AssignmentPolicy` with proper authorization checks
+- **Database structure**: New `group_user` pivot table with role-based access control
+- **User relationship methods**: `isGroupAdmin()`, `canBeScheduled()`, `roleInGroup()`
+
+### ✅ Hybrid AI Scheduling Engine
+- **`SchedulingEngine` service**: Comprehensive scheduling system with multiple algorithms
+- **Algorithm options**: Round-robin, load balancing, preference-based, AI-optimized, and hybrid
+- **Intelligent scoring system**: Combines multiple factors for optimal assignment selection
+  - Load balancing (30% weight)
+  - User preferences (25% weight) 
+  - Historical patterns (20% weight)
+  - Rule compliance (15% weight)
+  - Fairness randomness (10% weight)
+- **Vacation conflict detection**: Automatically respects time-off requests
+- **Enhanced `AutofillScheduleFormData`**: Supports algorithm selection and AI instructions
+
+### ✅ User Preference System
+- **`UserPreference` model**: Individual scheduling preferences per user per group
+- **`UserPreferenceFormData`**: Comprehensive preference configuration including:
+  - Preferred/avoided days and times
+  - Workload preferences (0-200 scale)
+  - AI optimization settings
+  - Availability constraints
+- **`SchedulingRule` model**: Group-specific rules with priority system
+
+### ✅ Database Enhancements
+```sql
+-- New tables added:
+- group_user (user-group relationships with roles)
+- scheduling_rules (flexible rule configurations)  
+- user_preferences (individual scheduling preferences)
+```
+
+### ✅ API Improvements
+- **Enhanced autofill endpoint**: Now supports algorithm selection and returns detailed results
+- **Proper authorization**: All endpoints use new policy system
+- **TypeScript integration**: All new data structures auto-generate frontend types
+
+### 🔧 Updated Models
+- **User model**: Added group relationship methods and role checking
+- **Group model**: Added user relationships and admin/schedulable user queries
+- **Assignment model**: Enhanced with AI-generated tracking
+
+---
+
 ## Future Enhancements
 
 ### Planned Features
@@ -399,5 +448,75 @@ class AssignmentFormDataTest extends TestCase
 - Elasticsearch for advanced search capabilities
 
 ---
+
+## 🚀 Quick Command Reference
+
+### Data Object Generation
+```bash
+# Create Resource Data (for API responses)
+php artisan make:data GroupResourceData --resource
+
+# Create Form Data (for validation)
+php artisan make:data GroupFormData --form
+
+# Cache Data structures for performance
+php artisan data:cache-structures
+```
+
+### Development Server
+```bash
+# With Laravel Herd (recommended)
+# Access at: http://easycall.test
+
+# Or traditional serve
+php artisan serve
+
+# Frontend development
+npm run dev
+```
+
+### Database Operations
+```bash
+# Run migrations and seed data
+php artisan migrate --seed
+
+# Specific seeder
+php artisan db:seed --class=EasyCallSeeder
+
+# Refresh database
+php artisan migrate:fresh --seed
+```
+
+## 🔧 Configuration
+
+### Key Environment Variables
+```env
+DB_CONNECTION=pgsql
+DB_DATABASE=easycall
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
+
+## 🚨 Troubleshooting
+
+### Common Issues
+1. **Vite Build Errors**: Remove wayfinder plugin temporarily
+2. **Database Connection**: Check PostgreSQL service and credentials
+3. **Type Generation**: Ensure `#[TypeScript]` attributes on Data classes
+4. **Permission Denied**: Check file permissions in storage/ and bootstrap/cache/
+
+### Debug Commands
+```bash
+# Check Data structures
+php artisan data:cache-structures
+
+# Clear caches
+php artisan cache:clear
+php artisan config:clear
+php artisan view:clear
+
+# Database status
+php artisan migrate:status
+```
 
 **This guide serves as the definitive reference for EasyCall's Laravel Boost architecture implementation.**
