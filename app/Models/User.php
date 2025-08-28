@@ -19,15 +19,16 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'first_name',
+        'last_name', 
         'email',
         'password',
         'professional_type',
-        'license_number',
         'specialty',
-        'certifications',
+        'credentials',
         'years_experience',
-        'supervising_provider',
+        'is_active',
+        'system_role',
     ];
 
     /**
@@ -50,9 +51,25 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'certifications' => 'array',
-            'supervising_provider' => 'boolean',
+            'credentials' => 'array',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Get the user's full name
+     */
+    public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name . ' ' . $this->last_name);
+    }
+
+    /**
+     * Get the user's display name (last name for scheduling)
+     */
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->last_name;
     }
 
     /**
@@ -100,11 +117,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is a medical doctor
+     * Check if user is a medical doctor (MD or DO)
      */
     public function isMD(): bool
     {
-        return $this->professional_type === 'md';
+        return in_array($this->professional_type, ['MD', 'DO']);
     }
 
     /**
@@ -112,7 +129,7 @@ class User extends Authenticatable
      */
     public function isAPP(): bool
     {
-        return $this->professional_type === 'app';
+        return in_array($this->professional_type, ['PA', 'NP']);
     }
 
     /**
@@ -120,7 +137,7 @@ class User extends Authenticatable
      */
     public function canSuperviseAPPs(): bool
     {
-        return $this->supervising_provider && $this->isMD();
+        return $this->isMD() && $this->is_active;
     }
 
     /**
@@ -145,11 +162,12 @@ class User extends Authenticatable
     public function getProfessionalTypeDisplayAttribute(): string
     {
         return match($this->professional_type) {
-            'md' => 'Medical Doctor',
-            'app' => 'Advanced Practice Provider',
-            'rn' => 'Registered Nurse',
-            'other' => 'Other',
-            default => ucwords(str_replace('_', ' ', $this->professional_type)),
+            'MD' => 'Medical Doctor',
+            'DO' => 'Doctor of Osteopathic Medicine',
+            'PA' => 'Physician Assistant',
+            'NP' => 'Nurse Practitioner',
+            'Admin' => 'Administrator',
+            default => $this->professional_type,
         };
     }
 

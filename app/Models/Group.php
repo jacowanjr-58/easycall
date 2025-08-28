@@ -11,21 +11,19 @@ class Group extends Model
 {
     protected $fillable = [
         'name',
-        'time_zone',
+        'description',
+        'timezone',
         'default_shift_start',
         'default_shift_length_hours',
         'weekend_policy',
-        'dst_policy'
+        'dst_policy',
+        'settings',
+        'is_active'
     ];
 
-    public function providers(): BelongsToMany 
+    public function roles(): HasMany 
     { 
-        return $this->belongsToMany(Provider::class)->withTimestamps(); 
-    }
-    
-    public function roles(): BelongsToMany 
-    { 
-        return $this->belongsToMany(Role::class, 'group_role')->withTimestamps();
+        return $this->hasMany(Role::class);
     }
 
     /**
@@ -55,7 +53,7 @@ class Group extends Model
     public function users()
     {
         return $this->belongsToMany(User::class)
-            ->withPivot(['role', 'can_be_scheduled', 'preferences'])
+            ->withPivot(['role_in_group', 'is_primary_group', 'is_active'])
             ->withTimestamps();
     }
 
@@ -64,7 +62,7 @@ class Group extends Model
      */
     public function admins()
     {
-        return $this->users()->wherePivot('role', 'admin');
+        return $this->users()->wherePivot('role_in_group', 'admin');
     }
 
     /**
@@ -72,7 +70,7 @@ class Group extends Model
      */
     public function schedulableUsers()
     {
-        return $this->users()->wherePivot('can_be_scheduled', true);
+        return $this->users()->wherePivot('is_active', true);
     }
 
     /**
@@ -97,9 +95,9 @@ class Group extends Model
     public function supervisingMDs()
     {
         return $this->users()
-            ->where('professional_type', 'md')
-            ->where('supervising_provider', true)
-            ->wherePivot('can_be_scheduled', true);
+            ->where('professional_type', 'MD')
+            ->where('system_role', 'provider')
+            ->wherePivot('is_active', true);
     }
 
     /**
@@ -108,8 +106,8 @@ class Group extends Model
     public function APPs()
     {
         return $this->users()
-            ->where('professional_type', 'app')
-            ->wherePivot('can_be_scheduled', true);
+            ->whereIn('professional_type', ['PA', 'NP'])
+            ->wherePivot('is_active', true);
     }
 
     /**

@@ -10,17 +10,19 @@ class Assignment extends Model
     protected $fillable = [
         'group_id',
         'role_id',
-        'provider_id',
-        'start_at',
-        'end_at',
+        'user_id',
+        'date',
+        'shift_start',
+        'shift_length_hours',
+        'status',
         'source',
         'uid',
         'notes'
     ];
 
     protected $casts = [
-        'start_at' => 'datetime',
-        'end_at' => 'datetime'
+        'date' => 'date',
+        'status' => 'string',
     ];
 
     public function group(): BelongsTo 
@@ -28,13 +30,19 @@ class Assignment extends Model
         return $this->belongsTo(Group::class); 
     } 
     
-    public function provider(): BelongsTo 
+    public function user(): BelongsTo 
     { 
-        return $this->belongsTo(Provider::class); 
+        return $this->belongsTo(User::class); 
     } 
     
     public function role(): BelongsTo 
     { 
         return $this->belongsTo(Role::class); 
+    }
+
+    // Alias for backward compatibility
+    public function provider(): BelongsTo 
+    { 
+        return $this->user(); 
     } 
 }
