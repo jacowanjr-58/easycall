@@ -9,6 +9,13 @@ import GroupsPage from './pages/GroupsPage';
 import GroupDetailPage from './pages/GroupDetailPage';
 import ScheduleBoard from './pages/ScheduleBoard';
 import RulesPage from './pages/RulesPage';
+import PreferencesPage from './pages/PreferencesPage';
+import GroupAdminPage from './pages/GroupAdminPage';
+import ProfessionalProfilePage from './pages/ProfessionalProfilePage';
+import ScheduleDiscoveryPage from './pages/ScheduleDiscoveryPage';
+import TimeOffPage from './pages/TimeOffPage';
+import UserRolePreferences from './components/UserRolePreferences';
+import '../css/app.css';
 import './styles.css';
 
 const App = () => (
@@ -19,6 +26,21 @@ const App = () => (
         <Route path="/" element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <ProfessionalProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/discover" element={
+          <ProtectedRoute>
+            <ScheduleDiscoveryPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/time-off" element={
+          <ProtectedRoute>
+            <TimeOffPage />
           </ProtectedRoute>
         } />
         <Route path="/groups" element={
@@ -41,9 +63,24 @@ const App = () => (
             <RulesPage />
           </ProtectedRoute>
         } />
+        <Route path="/groups/:groupId/preferences" element={
+          <ProtectedRoute>
+            <PreferencesPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/groups/:groupId/admin" element={
+          <ProtectedRoute>
+            <GroupAdminPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/groups/:groupId/role-preferences" element={
+          <ProtectedRoute>
+            <UserRolePreferences groupId={0} groupName="" />
+          </ProtectedRoute>
+        } />
       </Routes>
     </AuthProvider>
   </BrowserRouter>
 );
 
-createRoot(document.getElementById('app')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<App />);

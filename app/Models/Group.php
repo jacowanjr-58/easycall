@@ -23,11 +23,14 @@ class Group extends Model
         return $this->belongsToMany(Provider::class)->withTimestamps(); 
     }
     
-    public function roles(): HasMany 
+    public function roles(): BelongsToMany 
     { 
-        return $this->hasMany(Role::class); 
+        return $this->belongsToMany(Role::class, 'group_role')->withTimestamps();
     }
-    
+
+    /**
+     * Assignments in this group
+     */
     public function assignments(): HasMany 
     { 
         return $this->hasMany(Assignment::class); 
@@ -36,6 +39,14 @@ class Group extends Model
     public function rules(): HasOne 
     { 
         return $this->hasOne(Rule::class); 
+    }
+
+    /**
+     * User preferences for this group
+     */
+    public function userPreferences()
+    {
+        return $this->hasMany(UserPreference::class);
     }
 
     /**
@@ -62,5 +73,52 @@ class Group extends Model
     public function schedulableUsers()
     {
         return $this->users()->wherePivot('can_be_scheduled', true);
+    }
+
+    /**
+     * Role pairing rules for this group
+     */
+    public function rolePairingRules()
+    {
+        return $this->hasMany(RolePairingRule::class);
+    }
+
+    /**
+     * User pairing preferences in this group
+     */
+    public function userPairingPreferences()
+    {
+        return $this->hasMany(UserPairingPreference::class);
+    }
+
+    /**
+     * Get all MDs who can supervise in this group
+     */
+    public function supervisingMDs()
+    {
+        return $this->users()
+            ->where('professional_type', 'md')
+            ->where('supervising_provider', true)
+            ->wherePivot('can_be_scheduled', true);
+    }
+
+    /**
+     * Get all APPs in this group
+     */
+    public function APPs()
+    {
+        return $this->users()
+            ->where('professional_type', 'app')
+            ->wherePivot('can_be_scheduled', true);
+    }
+
+    /**
+     * Check if a role requires pairing in this group
+     */
+    public function roleRequiresPairing(Role $role): bool
+    {
+        return $this->rolePairingRules()
+            ->where('role_id', $role->id)
+            ->exists();
     }
 }

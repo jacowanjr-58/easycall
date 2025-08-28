@@ -15,13 +15,12 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('group_id')->constrained()->onDelete('cascade');
-            $table->json('scheduling_preferences'); // Preferred days, times, frequency, etc.
-            $table->json('availability_constraints')->nullable(); // Hard constraints (unavailable times)
-            $table->integer('workload_preference')->default(100); // 0-200, 100 = normal load
-            $table->json('ai_settings')->nullable(); // User's AI preference settings
+            $table->foreignId('role_id')->nullable()->constrained()->onDelete('cascade'); // null = general preferences
+            $table->json('preferences'); // All preference data stored as JSON
             $table->timestamps();
             
-            $table->unique(['user_id', 'group_id']);
+            // Unique constraint: one preference record per user/group/role combination
+            $table->unique(['user_id', 'group_id', 'role_id']);
         });
     }
 

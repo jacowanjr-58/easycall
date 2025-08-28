@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import axios from 'axios';
 
+// Force reload - updated timestamp: Aug 28, 2025
+
 export interface User {
   id: number;
   name: string;
@@ -162,3 +164,5 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, initialUse
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
+// Cache buster: 2025-08-28-09:00

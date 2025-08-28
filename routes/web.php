@@ -1,55 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use App\Models\Group;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'auth' => [
-            'user' => Auth::user() ? [
-                'id' => Auth::user()->id,
-                'name' => Auth::user()->name,
-                'email' => Auth::user()->email,
-                'created_at' => Auth::user()->created_at,
-                'groups' => Auth::user()->groups ?? []
-            ] : null
-        ]
-    ]);
-});
-
-Route::get('/groups', function () {
-    return Inertia::render('Groups', [
-        'auth' => [
-            'user' => Auth::user() ? [
-                'id' => Auth::user()->id,
-                'name' => Auth::user()->name,
-                'email' => Auth::user()->email,
-                'created_at' => Auth::user()->created_at,
-                'groups' => Auth::user()->groups ?? []
-            ] : null
-        ]
-    ]);
-});
-
-// SPA catchall route (exclude api routes and other specific routes)
-Route::get('/{any}', function () {
-    return Inertia::render('ScheduleBoard', [
-        'auth' => [
-            'user' => Auth::user() ? [
-                'id' => Auth::user()->id,
-                'name' => Auth::user()->name,
-                'email' => Auth::user()->email,
-                'created_at' => Auth::user()->created_at,
-                'groups' => Auth::user()->groups ?? []
-            ] : null
-        ]
-    ]);
-})->where('any', '(?!api|groups/.*/calendar\.ics).*');
-
-// ICS Feed (public read-only)
+// ICS Feed (public read-only) - keep this specific route
 Route::get('/groups/{group}/calendar.ics', function (Group $group) {
     $assignments = $group->assignments()
         ->with(['role', 'provider'])
@@ -89,3 +44,8 @@ Route::get('/groups/{group}/calendar.ics', function (Group $group) {
         'Content-Disposition' => 'inline; filename="easycall.ics"',
     ]);
 });
+
+// Serve React SPA for all other routes
+Route::get('/{any}', function () {
+    return view('react-app');
+})->where('any', '.*');

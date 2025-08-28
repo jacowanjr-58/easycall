@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Generator for EasyCall</title>
+</head>
+<body>
+    <h1>Medical Calendar Icon Generator</h1>
+    <p>Instructions to update your EasyCall site icon:</p>
+    
+    <div style="margin: 20px 0;">
+        <h2>Icon Reference (Your Medical Calendar Icon)</h2>
+        <div style="background: #f0f0f0; padding: 20px; border-radius: 10px; display: inline-block;">
+            <!-- Your 3D medical calendar icon with blue top, white body, and red medical cross -->
+            <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+                <!-- Calendar body -->
+                <rect x="20" y="40" width="140" height="120" rx="15" fill="#f8f9fa"/>
+                
+                <!-- Calendar top (blue) -->
+                <rect x="20" y="20" width="140" height="40" rx="15" fill="#5ba3d4"/>
+                <rect x="20" y="40" width="140" height="15" fill="#5ba3d4"/>
+                
+                <!-- Calendar rings -->
+                <ellipse cx="50" cy="30" rx="8" ry="15" fill="#4a8bb8"/>
+                <ellipse cx="130" cy="30" rx="8" ry="15" fill="#4a8bb8"/>
+                
+                <!-- Shadow/depth -->
+                <rect x="22" y="42" width="140" height="120" rx="15" fill="#e9ecef" opacity="0.5"/>
+                
+                <!-- Medical cross (red) -->
+                <rect x="70" y="80" width="40" height="12" rx="6" fill="#dc3545"/>
+                <rect x="84" y="66" width="12" height="40" rx="6" fill="#dc3545"/>
+                
+                <!-- Calendar lines -->
+                <line x1="30" y1="75" x2="150" y2="75" stroke="#dee2e6" stroke-width="1"/>
+                <line x1="30" y1="95" x2="150" y2="95" stroke="#dee2e6" stroke-width="1"/>
+                <line x1="30" y1="115" x2="150" y2="115" stroke="#dee2e6" stroke-width="1"/>
+                <line x1="30" y1="135" x2="150" y2="135" stroke="#dee2e6" stroke-width="1"/>
+                
+                <line x1="60" y1="65" x2="60" y2="150" stroke="#dee2e6" stroke-width="1"/>
+                <line x1="90" y1="65" x2="90" y2="150" stroke="#dee2e6" stroke-width="1"/>
+                <line x1="120" y1="65" x2="120" y2="150" stroke="#dee2e6" stroke-width="1"/>
+            </svg>
+        </div>
+    </div>
+    
+    <div style="margin: 20px 0;">
+        <h2>Steps to Update Icons:</h2>
+        <ol>
+            <li>Save the image you provided as a PNG file in multiple sizes:
+                <ul>
+                    <li>16x16 pixels for favicon-16x16.png</li>
+                    <li>32x32 pixels for favicon-32x32.png (referenced in HTML)</li>
+                    <li>180x180 pixels for apple-touch-icon.png</li>
+                    <li>192x192 pixels for android-chrome-192x192.png</li>
+                    <li>512x512 pixels for android-chrome-512x512.png</li>
+                </ul>
+            </li>
+            <li>Convert one to .ico format for favicon.ico</li>
+            <li>Update the site.webmanifest file with the new icon information</li>
+        </ol>
+    </div>
+
+    <script>
+        // This can be used to download the SVG as different sizes
+        function downloadSVG() {
+            const svg = document.querySelector('svg');
+            const data = new XMLSerializer().serializeToString(svg);
+            const blob = new Blob([data], {type: 'image/svg+xml'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'easycall-icon.svg';
+            a.click();
+        }
+    </script>
+</body>
+</html>

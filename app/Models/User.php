@@ -22,6 +22,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'professional_type',
+        'license_number',
+        'specialty',
+        'certifications',
+        'years_experience',
+        'supervising_provider',
     ];
 
     /**
@@ -44,6 +50,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'certifications' => 'array',
+            'supervising_provider' => 'boolean',
         ];
     }
 
@@ -89,5 +97,75 @@ class User extends Authenticatable
             ->first()?->pivot;
             
         return $pivot?->role;
+    }
+
+    /**
+     * Check if user is a medical doctor
+     */
+    public function isMD(): bool
+    {
+        return $this->professional_type === 'md';
+    }
+
+    /**
+     * Check if user is an advanced practice provider (NP/PA)
+     */
+    public function isAPP(): bool
+    {
+        return $this->professional_type === 'app';
+    }
+
+    /**
+     * Check if user can supervise APPs
+     */
+    public function canSuperviseAPPs(): bool
+    {
+        return $this->supervising_provider && $this->isMD();
+    }
+
+    /**
+     * Get users this user prefers to be paired with in a specific role
+     */
+    public function pairingPreferences()
+    {
+        return $this->hasMany(UserPairingPreference::class);
+    }
+
+    /**
+     * Get users who prefer to be paired with this user
+     */
+    public function preferredBy()
+    {
+        return $this->hasMany(UserPairingPreference::class, 'preferred_partner_id');
+    }
+
+    /**
+     * Get professional type display name
+     */
+    public function getProfessionalTypeDisplayAttribute(): string
+    {
+        return match($this->professional_type) {
+            'md' => 'Medical Doctor',
+            'app' => 'Advanced Practice Provider',
+            'rn' => 'Registered Nurse',
+            'other' => 'Other',
+            default => ucwords(str_replace('_', ' ', $this->professional_type)),
+        };
+    }
+
+    /**
+     * Get available supervisors for this user in a group
+     */
+    public function getAvailableSupervisors(Group $group)
+    {
+        if (!$this->isAPP()) {
+            return collect();
+        }
+
+        return $group->users()
+            ->where('professional_type', 'md')
+            ->where('supervising_provider', true)
+            ->where('can_be_scheduled', true)
+            ->get();
     }
 }
