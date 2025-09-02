@@ -8,33 +8,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Assignment extends Model 
 {
     protected $fillable = [
-        'group_id',
-        'role_id',
-        'provider_id',
-        'start_at',
-        'end_at',
-        'source',
-        'uid',
+        'schedule_id',
+        'user_id',
+        'date',
+        'shift_type',
         'notes'
     ];
 
     protected $casts = [
-        'start_at' => 'datetime',
-        'end_at' => 'datetime'
+        'date' => 'date'
     ];
 
-    public function group(): BelongsTo 
+    public function schedule(): BelongsTo 
     { 
-        return $this->belongsTo(Group::class); 
+        return $this->belongsTo(Schedule::class); 
     } 
     
-    public function provider(): BelongsTo 
+    public function user(): BelongsTo 
     { 
-        return $this->belongsTo(Provider::class); 
-    } 
-    
-    public function role(): BelongsTo 
-    { 
-        return $this->belongsTo(Role::class); 
+        return $this->belongsTo(User::class); 
     } 
 }

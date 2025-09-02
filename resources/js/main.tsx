@@ -7,14 +7,7 @@ import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
 import GroupsPage from './pages/GroupsPage';
 import GroupDetailPage from './pages/GroupDetailPage';
-import ScheduleBoard from './pages/ScheduleBoard';
-import RulesPage from './pages/RulesPage';
-import PreferencesPage from './pages/PreferencesPage';
-import GroupAdminPage from './pages/GroupAdminPage';
-import ProfessionalProfilePage from './pages/ProfessionalProfilePage';
-import ScheduleDiscoveryPage from './pages/ScheduleDiscoveryPage';
-import TimeOffPage from './pages/TimeOffPage';
-import UserRolePreferences from './components/UserRolePreferences';
+import SimpleSchedulePage from './pages/SimpleSchedulePage';
 import '../css/app.css';
 import './styles.css';
 
@@ -28,21 +21,6 @@ const App = () => (
             <Dashboard />
           </ProtectedRoute>
         } />
-        <Route path="/profile" element={
-          <ProtectedRoute>
-            <ProfessionalProfilePage />
-          </ProtectedRoute>
-        } />
-        <Route path="/discover" element={
-          <ProtectedRoute>
-            <ScheduleDiscoveryPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/time-off" element={
-          <ProtectedRoute>
-            <TimeOffPage />
-          </ProtectedRoute>
-        } />
         <Route path="/groups" element={
           <ProtectedRoute>
             <GroupsPage />
@@ -53,29 +31,9 @@ const App = () => (
             <GroupDetailPage />
           </ProtectedRoute>
         } />
-        <Route path="/groups/:groupId/schedule" element={
+        <Route path="/groups/:groupId/schedules" element={
           <ProtectedRoute>
-            <ScheduleBoard />
-          </ProtectedRoute>
-        } />
-        <Route path="/groups/:groupId/rules" element={
-          <ProtectedRoute>
-            <RulesPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/groups/:groupId/preferences" element={
-          <ProtectedRoute>
-            <PreferencesPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/groups/:groupId/admin" element={
-          <ProtectedRoute>
-            <GroupAdminPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/groups/:groupId/role-preferences" element={
-          <ProtectedRoute>
-            <UserRolePreferences groupId={0} groupName="" />
+            <SimpleSchedulePage />
           </ProtectedRoute>
         } />
       </Routes>

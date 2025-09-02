@@ -36,6 +36,14 @@ class Group extends Model
         return $this->hasMany(Assignment::class); 
     }
     
+    /**
+     * Schedules in this group
+     */
+    public function schedules(): HasMany 
+    { 
+        return $this->hasMany(Schedule::class); 
+    }
+    
     public function rules(): HasOne 
     { 
         return $this->hasOne(Rule::class); 
@@ -60,11 +68,27 @@ class Group extends Model
     }
 
     /**
+     * Alias for users() - more semantic for checking membership
+     */
+    public function members()
+    {
+        return $this->users();
+    }
+
+    /**
      * Get all admins for this group
      */
     public function admins()
     {
         return $this->users()->wherePivot('role', 'admin');
+    }
+
+    /**
+     * Check if a user is an admin of this group
+     */
+    public function isAdmin(User $user): bool
+    {
+        return $this->users()->wherePivot('role', 'admin')->where('user_id', $user->id)->exists();
     }
 
     /**

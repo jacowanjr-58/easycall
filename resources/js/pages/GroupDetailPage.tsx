@@ -491,13 +491,16 @@ const GroupDetailPage: React.FC = () => {
                   </div>
                   <h3 className="text-xl font-semibold text-gray-900 mb-3">Schedule Management</h3>
                   <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                    Advanced scheduling features are coming soon. You'll be able to manage group schedules, assignments, and availability here.
+                    Manage schedules and assignments for your group. {group?.user_role === 'admin' ? 'As an admin, you can create schedules and assign members.' : 'View your upcoming assignments and schedule details.'}
                   </p>
-                  <button className="btn-enhanced">
+                  <button 
+                    onClick={() => navigate(`/groups/${groupId}/schedules`)}
+                    className="btn-enhanced"
+                  >
                     <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z" />
                     </svg>
-                    Create Schedule
+                    Open Schedule Management
                   </button>
                 </div>
               </div>
