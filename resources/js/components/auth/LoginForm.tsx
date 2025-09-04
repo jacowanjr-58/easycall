@@ -76,6 +76,74 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
           </div>
         )}
 
+        {/* Test Users Quick Login */}
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div className="flex items-center mb-3">
+            <svg className="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span className="text-sm font-medium text-blue-800">Quick Login - Test Users</span>
+          </div>
+          <div className="space-y-2">
+            {[
+              {
+                name: 'Dr. Sarah Grey',
+                email: 'sarah.grey@hospital.com',
+                role: 'Admin',
+                icon: '👩‍⚕️',
+                bgColor: 'bg-red-100 hover:bg-red-200 text-red-800',
+              },
+              {
+                name: 'Dr. Derek Shepherd',
+                email: 'derek.shepherd@hospital.com', 
+                role: 'Member',
+                icon: '👨‍⚕️',
+                bgColor: 'bg-green-100 hover:bg-green-200 text-green-800',
+              },
+              {
+                name: 'Alex Thompson PA',
+                email: 'alex.thompson@hospital.com',
+                role: 'Member', 
+                icon: '🩺',
+                bgColor: 'bg-blue-100 hover:bg-blue-200 text-blue-800',
+              },
+              {
+                name: 'Meredith Johnson NP',
+                email: 'meredith.johnson@hospital.com',
+                role: 'Member',
+                icon: '👩‍⚕️',
+                bgColor: 'bg-purple-100 hover:bg-purple-200 text-purple-800',
+              },
+            ].map((user) => (
+              <button
+                key={user.email}
+                type="button"
+                onClick={() => {
+                  setEmail(user.email);
+                  setPassword('password');
+                }}
+                className={`w-full text-left p-2 rounded-lg transition-colors ${user.bgColor}`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <span className="text-lg mr-2">{user.icon}</span>
+                    <div>
+                      <div className="text-sm font-medium">{user.name}</div>
+                      <div className="text-xs opacity-75">{user.email}</div>
+                    </div>
+                  </div>
+                  <span className="text-xs px-2 py-1 bg-white rounded-full opacity-75">
+                    {user.role}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 text-xs text-blue-600 text-center">
+            Click any user to auto-fill credentials • Password: "password"
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={loading}
